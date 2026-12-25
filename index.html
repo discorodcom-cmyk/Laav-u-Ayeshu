@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ayesha, do you love me?</title>
+<meta name="claude:search" content="A three-page love website. The No button runs away, then a drawn pink rose bouquet with a card, then a zoomable portrait made of I love you in many languages. The portrait is black and white, made from a photo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#ffe3ec;--ink:#5c0f33;--pink:#d6336c;--soft:#fff5f8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(ellipse at 50% 0%,#4a1230 0%,var(--bg) 60%,#1a0511 100%)}
+:root:not([data-theme="light"]){--bg:#2a0a1a;--ink:#ffd6e4;--pink:#ff6b9d;--soft:#3d1228;color-scheme:dark}}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% 0%,#4a1230 0%,var(--bg) 60%,#1a0511 100%)}
+:root[data-theme="dark"]{--bg:#2a0a1a;--ink:#ffd6e4;--pink:#ff6b9d;--soft:#3d1228;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#fff0f5 0%,var(--bg) 55%,#ffc9db 100%);color:var(--ink);font-family:Georgia,serif;text-align:center}
+#pet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+section{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+[hidden]{display:none}
+h1{font-size:clamp(2rem,9vw,4rem);margin:0 12px;text-shadow:0 2px 18px #ff8fb655}
+button,.file{font:inherit;font-size:1.1rem;padding:10px 28px;border-radius:99px;border:2px solid var(--pink);cursor:pointer;background:var(--soft);color:var(--ink)}
+#yes,#next{background:var(--pink);color:var(--bg)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+#no.run{position:fixed;transition:left .15s,top .15s}
+#bq{width:min(96vw,500px);min-height:0;flex:1}
+#cv{flex:1;min-height:0;width:100%;touch-action:none;background:#12040b;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input[type=range]{width:min(50vw,260px);accent-color:var(--pink)}
+input[type=file]{width:1px;height:1px;opacity:0;position:absolute}
+</style>
+<canvas id="pet" aria-hidden="true"></canvas>
+<section id="p1"><h1>Ayesha, do you love me?</h1><div class="row"><button id="yes">Yes</button><button id="no" tabindex="-1">No</button></div></section>
+<section id="p2" hidden><canvas id="bq" width="1000" height="1250" role="img" aria-label="Bouquet of pink roses with a card saying This is for you"></canvas><button id="next">One more surprise</button></section>
+<section id="p3" hidden><canvas id="cv" aria-label="Portrait made of I love you in many languages"></canvas></section>
+<script>
+const $=id=>document.getElementById(id),no=$('no'),TAU=Math.PI*2;
+function run(e){
+  e.preventDefault();
+  const r=no.getBoundingClientRect();let x,y,n=0;
+  do{x=10+Math.random()*(innerWidth-r.width-20);y=30+Math.random()*(innerHeight-r.height-60);n++}while(n<50&&Math.hypot(x-e.clientX,y-e.clientY)<160);
+  if(!no.classList.contains('run')){no.style.left=r.left+'px';no.style.top=r.top+'px';no.classList.add('run');document.body.append(no);no.offsetWidth}
+  no.style.left=x+'px';no.style.top=y+'px';
+}
+['pointerenter','pointerdown','click'].forEach(t=>no.addEventListener(t,run));
+addEventListener('pointermove',e=>{const r=no.getBoundingClientRect();if(!$('p1').hidden&&Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<80)run(e)});
+
+
+/* falling rose petals for pages 1 and 2 */
+(()=>{const c=$('pet'),g=c.getContext('2d');let w=0,h=0,dpr=1,P=[],last=0;
+  const hues=[338,342,346,350,334,355];
+  function size(){dpr=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr}
+  function mk(top){const sz=9+Math.random()*16;return{x:Math.random()*w,y:top?-30-Math.random()*h*.3:Math.random()*h,s:sz,vy:22+Math.random()*34,ph:Math.random()*TAU,sw:18+Math.random()*34,fr:.5+Math.random()*.9,rot:Math.random()*TAU,vr:(Math.random()-.5)*1.6,fl:Math.random()*TAU,vf:1+Math.random()*2,h:hues[Math.random()*hues.length|0],l:58+Math.random()*22,a:.55+Math.random()*.4}}
+  function draw(p){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,.35+.65*Math.abs(Math.cos(p.fl)));g.globalAlpha=p.a;
+    const r=p.s,gr=g.createRadialGradient(0,r*.2,r*.1,0,0,r*1.1);gr.addColorStop(0,`hsl(${p.h} 70% ${p.l-16}\%)`);gr.addColorStop(.7,`hsl(${p.h} 80% ${p.l}\%)`);gr.addColorStop(1,`hsl(${p.h} 90% ${Math.min(p.l+14,92)}\%)`); g.fillStyle=gr;g.beginPath();g.moveTo(0,r*.9);g.bezierCurveTo(r*.95,r*.55,r*.85,-r*.75,r*.12,-r);g.quadraticCurveTo(0,-r*.88,-r*.12,-r);g.bezierCurveTo(-r*.85,-r*.75,-r*.95,r*.55,0,r*.9);g.fill(); g.strokeStyle=`hsl(${p.h} 60% ${p.l-22}\% / .35)`;g.lineWidth=.8;g.beginPath();g.moveTo(0,r*.8);g.quadraticCurveTo(r*.05,0,0,-r*.7);g.stroke();g.restore()} function tick(t){ const dt=Math.min(.05,(t-(last\vert{}\vert{}t))/1000);last=t; const on=!$('p1').hidden\vert{}\vert{}!$('p2').hidden; g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h); if(on){for(const p of P){p.y+=p.vy*dt;p.ph+=p.fr*dt;p.x+=Math.sin(p.ph)*p.sw*dt;p.rot+=p.vr*dt;p.fl+=p.vf*dt; if(p.y>h+30){Object.assign(p,mk(true));p.x=Math.random()*w} draw(p)}} requestAnimationFrame(tick)} size();addEventListener('resize',size); const n=Math.max(22,Math.min(46,w/16\vert{}0));for(let i=0;i<n;i++)P.push(mk(false)); requestAnimationFrame(tick)})();  let seed=7;const rnd=(a=0,b=1)=>a+(b-a)*((seed=seed*16807\%2147483647)/2147483647); function bouquet(){ seed=7;const c=$('bq').getContext('2d'); const shape=(fill,d,blur=0)=>{c.save();c.fillStyle=fill;c.shadowColor='#0006';c.shadowBlur=blur;c.shadowOffsetY=blur/3;c.fill(new Path2D(d));c.restore()}; const grad=(x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g}; shape(grad(100,200,900,900,'#f6e9df','#d9c2b2','#f3e4d8'),'M60 360Q500 60 940 360L590 1110H410Z',40); const leaf=(x,y,a,l)=>{c.save();c.translate(x,y);c.rotate(a);shape(grad(0,-l/4,0,l/4,'#6f9a62','#2f5a37','#1f4028'),`M0 0Q${l*.5} ${-l*.4}${l} 0Q${l*.5}${l*.4} 0 0Z`,14);
+    c.strokeStyle='#b5d29a77';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(l*.9,0);for(let i=.2;i<.8;i+=.15){for(const s of[-1,1]){c.moveTo(l*i,0);c.lineTo(l*(i+.12),s*l*.11)}}c.stroke();c.restore()};
+  for(let i=0;i<22;i++){const a=Math.PI+i/21*Math.PI;leaf(500+Math.cos(a)*220,450+Math.sin(a)*170,a+rnd(-.3,.3),rnd(130,210))}
+  const petal=(r,a,h,l,w)=>{c.save();c.rotate(a);const g=c.createRadialGradient(0,0,r*.2,0,0,r*1.05);
+    g.addColorStop(0,`hsl(${h} 68\%${l-24}%)`);g.addColorStop(.75,`hsl(${h} 78\%${l}%)`);g.addColorStop(1,`hsl(${h} 90\%${Math
